@@ -1,0 +1,66 @@
+{
+    "admin": {
+        "role": "admin",
+        "fullname": "ผู้ดูแลระบบ",
+        "phone": "0993315977",
+        "birthdate": "22-04-2547",
+        "address": "186 จังหวัดราชบุรี ต.สวนกล้วย อ.บ้านโป่ง",
+        "password_hash": "scrypt:32768:8:1$0GI9dkuOqvAyqomP$148036143b1a5cd1950d352ae92487c3717cb245f618bcd1e1be6a48ab9eff1c77571710cd9cee8007be0c2219ead35892e10d9269ac7456689ce80f11acc299"
+    },
+    "user1": {
+        "role": "user",
+        "fullname": "pongsatorn",
+        "phone": "0812433450",
+        "birthdate": "2000-05-15",
+        "address": "186 หมู๋บ้านเจริญทรัพย์",
+        "password_hash": "scrypt:32768:8:1$KU20IJ0KllT1DXLB$b8d0b2b1da54ce30a6ee0dafb2d5a229e25c9dc728aa7afabc9513d8d74e1dfd5ae944794d1ef78fe084d6046af980ec32bad5502ffc5e52892bca5ca521c006"
+    },
+    "jeen": {
+        "role": "admin",
+        "fullname": "วรนนท์",
+        "phone": "0897654241",
+        "birthdate": "2004-06-08",
+        "address": "143/12 ระนอง",
+        "password_hash": "scrypt:32768:8:1$fttjJPMyKMFDug3B$b9b0c445f034aa104da903a0e9d8f7d1c1f68241cfddb71f74d839dff2923dc80d3c3f32612b0b0522aef1afba3f73827dcda25888bd32705becce2dc14fe13e"
+    },
+    "jeen1": {
+        "role": "admin",
+        "fullname": "วรนนท์1",
+        "phone": "0912213344",
+        "birthdate": "2004-04-22",
+        "address": "186/11 ราชบุรี",
+        "password_hash": "scrypt:32768:8:1$z07FTlWYjMHeNVvK$40c31f078eed8182309e46876b73abcafadb88602d3d9064115b803384f92d9fb1a9d6a4d0342d9c9d7b340d6e9bd85e026e45c93f18ba8b59c1f945342b4235"
+    },
+    "jeen2": {
+        "role": "user",
+        "fullname": "วรนนท์2",
+        "phone": "0897654298",
+        "birthdate": "2005-10-02",
+        "address": "90 สมุทรปราการ",
+        "password_hash": "scrypt:32768:8:1$OkYLSA7kwkSeyqQ7$06ddc072990c494ab9b4315fee09482608350b7c83cec0a1aae1385e8a05ca4a50d2de6f40011b02e34b5b30dec0ac1fa202b1e0772916ca0ac2d3d04b8b00c3"
+    },
+    "jeen3": {
+        "password": "123",
+        "role": "user",
+        "fullname": "วรนนท์3",
+        "phone": "0897654234",
+        "birthdate": "2025-09-26",
+        "address": "99 เพชรเกษม"
+    },
+    "jeen4": {
+        "password": "12345",
+        "role": "user",
+        "fullname": "วรนนท์4",
+        "phone": "0897654240",
+        "birthdate": "2000-07-08",
+        "address": "123 /11"
+    },
+    "jeen5": {
+        "password": "1234",
+        "role": "user",
+        "fullname": "วรนนท์5",
+        "phone": "0897654243",
+        "birthdate": "2003-05-09",
+        "address": "88"
+    }
+}

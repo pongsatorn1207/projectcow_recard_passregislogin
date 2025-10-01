@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block title %}เพิ่มผู้ใช้{% endblock %}
+{% block content %}
+
+<div class="container d-flex justify-content-center">
+  <form id="addUserForm" method="POST" action="{{ url_for('add_user') }}"
+        class="card p-4 shadow-sm mt-3" style="max-width:640px; width:100%;">
+    <h4 class="mb-3">เพิ่มผู้ใช้</h4>
+
+    <!-- ชื่อผู้ใช้ -->
+    <div class="mb-3">
+      <label class="form-label">ชื่อผู้ใช้</label>
+      <input type="text" class="form-control" name="new_username" id="new_username" required>
+    </div>
+
+    <!-- รหัสผ่าน -->
+    <div class="mb-2">
+      <label class="form-label">รหัสผ่าน</label>
+      <div class="input-group">
+        <input type="password" class="form-control" name="new_password" id="new_password" required>
+        <span class="input-group-text" style="cursor:pointer;"
+              onclick="togglePassword('new_password','eye1')">
+          <i class="bi bi-eye-fill" id="eye1"></i>
+        </span>
+      </div>
+
+      <!-- แถบวัดความแข็งแรง + เงื่อนไข -->
+      <div class="mt-2">
+        <div class="progress" style="height:8px;">
+          <div id="pwBar" class="progress-bar" role="progressbar" style="width:0%"></div>
+        </div>
+        <ul class="small mt-2 mb-0" id="pwTips">
+          <li id="tip-len">อย่างน้อย 8 ตัวอักษร</li>
+          <li id="tip-mix">ต้องมี ≥3 หมวด: ตัวอักษร / ตัวเลข / อักขระพิเศษ / (ถ้าใช้อังกฤษให้มีพิมพ์เล็ก+พิมพ์ใหญ่)</li>
+          <li id="tip-short">ถ้าน้อยกว่า 12 ตัว ต้องมีอักขระพิเศษ ≥ 1</li>
+          <li id="tip-common">หลีกเลี่ยงคำ/ลำดับยอดฮิต เช่น 1234, qwerty</li>
+          <li id="tip-personal">ห้ามมีชื่อ/เบอร์/วันเกิดผสมในรหัสผ่าน</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ยืนยันรหัสผ่าน -->
+    <div class="mb-3">
+      <label class="form-label">ยืนยันรหัสผ่าน</label>
+      <div class="input-group">
+        <input type="password" class="form-control" id="new_password2" required>
+        <span class="input-group-text" style="cursor:pointer;"
+              onclick="togglePassword('new_password2','eye2')">
+          <i class="bi bi-eye-fill" id="eye2"></i>
+        </span>
+      </div>
+      <div class="form-text" id="matchHint"></div>
+    </div>
+
+    <!-- ชื่อ-นามสกุล -->
+    <div class="mb-3">
+      <label class="form-label">ชื่อ-นามสกุล</label>
+      <input type="text" class="form-control" name="fullname" id="fullname" required>
+    </div>
+
+    <!-- เบอร์โทรศัพท์ -->
+    <div class="mb-3">
+      <label class="form-label">เบอร์โทรศัพท์</label>
+      <input type="tel" class="form-control" name="phone" id="phone" pattern="[0-9]{10}" required>
+    </div>
+
+    <!-- วันเกิด -->
+    <div class="mb-3">
+      <label class="form-label">วันเกิด</label>
+      <input type="date" class="form-control" name="birthdate" id="birthdate" required>
+    </div>
+
+    <!-- ที่อยู่ -->
+    <div class="mb-3">
+      <label class="form-label">ที่อยู่</label>
+      <textarea class="form-control" name="address" id="address" rows="2"
+                style="height:45px; resize:none;" required></textarea>
+    </div>
+
+    <!-- Role -->
+    <div class="mb-3">
+      <label class="form-label">สิทธิ์ (Role)</label>
+      <select class="form-select" name="role" id="role">
+        <option value="user" selected>user</option>
+        <option value="admin">admin</option>
+      </select>
+    </div>
+
+    <div class="d-flex">
+      <button class="btn btn-success ms-auto" id="submitBtn" type="submit" disabled>เพิ่มผู้ใช้</button>
+    </div>
+  </form>
+</div>
+
+{% endblock %}
+
+{% block body_js %}
+<script>
+// toggle show/hide password
+function togglePassword(inputId, eyeId) {
+  const input = document.getElementById(inputId);
+  const eye = document.getElementById(eyeId);
+  if (input.type === "password") {
+    input.type = "text";
+    eye.classList.replace("bi-eye-fill","bi-eye-slash-fill");
+  } else {
+    input.type = "password";
+    eye.classList.replace("bi-eye-slash-fill","bi-eye-fill");
+  }
+}
+
+(function(){
+  const user = document.getElementById('new_username');
+  const pass = document.getElementById('new_password');
+  const pass2 = document.getElementById('new_password2');
+  const fullname = document.getElementById('fullname');
+  const phone = document.getElementById('phone');
+  const birthdate = document.getElementById('birthdate');
+  const bar = document.getElementById('pwBar');
+  const btn = document.getElementById('submitBtn');
+  const matchHint = document.getElementById('matchHint');
+  const tips = {
+    len: document.getElementById('tip-len'),
+    mix: document.getElementById('tip-mix'),
+    short: document.getElementById('tip-short'),
+    common: document.getElementById('tip-common'),
+    personal: document.getElementById('tip-personal'),
+  };
+
+  const COMMON_BAD = new Set(["password","123456","123456789","qwerty","letmein","welcome","admin","iloveyou","monkey","abc123","111111","123123","qwertyuiop","000000"]);
+  const ROWS = ["0123456789","abcdefghijklmnopqrstuvwxyz","qwertyuiop","asdfghjkl","zxcvbnm","๐๑๒๓๔๕๖๗๘๙"];
+
+  function looksSequential(s){
+    const s2 = (s||"").toLowerCase().replace(/[^a-z0-9๐-๙]/g,"");
+    return ROWS.some(row=>{
+      for(let i=0;i<row.length-3;i++){
+        const f=row.slice(i,i+4), r=f.split("").reverse().join("");
+        if(s2.includes(f) || s2.includes(r)) return true;
+      }
+      return false;
+    });
+  }
+
+  function evaluate(){
+    const pw = pass.value || "";
+    const u  = (user.value||"").toLowerCase();
+    const fn = (fullname.value||"").toLowerCase();
+    const ph = (phone.value||"").replace(/\D/g,"");
+    const bd = (birthdate.value||"").replace(/\D/g,"");
+
+    const okLen = pw.length >= 8;
+
+    // ตัวตรวจหมวดแบบไม่ใช้ \p{Letter} เพื่อกันพังในบางเบราว์เซอร์
+    const hasLetter = /[A-Za-z\u0E00-\u0E7F]/.test(pw);
+    const hasLower  = /[a-z]/.test(pw);
+    const hasUpper  = /[A-Z]/.test(pw);
+    const hasDigit  = /\d|[๐-๙]/.test(pw);
+    const hasSymbol = /[^A-Za-z0-9\u0E00-\u0E7F\u0E50-\u0E59\s]/.test(pw);
+
+    const cats = new Set();
+    if (hasLetter) cats.add('letter');
+    if (hasDigit)  cats.add('digit');
+    if (hasSymbol) cats.add('symbol');
+    if (hasLower && hasUpper) cats.add('case_mix');
+
+    const catOK = cats.size >= 3;
+    const shortNeedsSymbol = pw.length < 12 ? hasSymbol : true;
+
+    const isCommon = COMMON_BAD.has(pw.toLowerCase()) || looksSequential(pw) || /(.)\1\1\1/.test(pw);
+    const personal =
+      (u && pw.toLowerCase().includes(u)) ||
+      (fn && fn.split(/\s+/).some(part => part && pw.toLowerCase().includes(part))) ||
+      (ph && pw.replace(/\D/g,"").includes(ph)) ||
+      (bd && pw.replace(/\D/g,"").includes(bd));
+    const matchOK = pass2.value && pass2.value === pw;
+
+    // tips UI
+    tips.len.style.color      = okLen ? "green" : "";
+    tips.mix.style.color      = catOK ? "green" : "";
+    tips.short.style.color    = shortNeedsSymbol ? "green" : "";
+    tips.common.style.color   = !isCommon ? "green" : "";
+    tips.personal.style.color = !personal ? "green" : "";
+
+    matchHint.textContent = matchOK ? "ยืนยันรหัสผ่านตรงกัน" : (pass2.value ? "ยืนยันรหัสผ่านไม่ตรงกัน" : "");
+    matchHint.style.color = matchOK ? "green" : (pass2.value ? "red" : "");
+
+    // แถบคะแนน
+    let score = 0;
+    score += okLen ? 30 : pw.length*3;
+    score += catOK ? 40 : 10*cats.size;
+    if(shortNeedsSymbol) score += 10;
+    if(!isCommon) score += 15;
+    if(!personal) score += 5;
+    score = Math.max(0, Math.min(100, score));
+    bar.style.width = score + "%";
+    bar.classList.toggle("bg-danger", score < 40);
+    bar.classList.toggle("bg-warning", score >= 40 && score < 70);
+    bar.classList.toggle("bg-success", score >= 70);
+
+    btn.disabled = !(okLen && catOK && shortNeedsSymbol && !isCommon && !personal && matchOK);
+  }
+
+  ['input','change','keyup'].forEach(evt=>{
+    user.addEventListener(evt, evaluate);
+    pass.addEventListener(evt, evaluate);
+    pass2.addEventListener(evt, evaluate);
+    fullname.addEventListener(evt, evaluate);
+    phone.addEventListener(evt, evaluate);
+    birthdate.addEventListener(evt, evaluate);
+  });
+  evaluate();
+})();
+</script>
+
+<script>
+// แจ้งเตือนสำเร็จ (ถ้ามี ?success=1)
+document.addEventListener("DOMContentLoaded", function () {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("success") === "1") {
+    if (window.Swal) {
+      Swal.fire({title:'สร้างผู้ใช้สำเร็จ', icon:'success', confirmButtonText:'ตกลง', confirmButtonColor:'#81b214'});
+    } else {
+      alert('สร้างผู้ใช้สำเร็จ');
+    }
+  }
+});
+</script>
+{% endblock %}
